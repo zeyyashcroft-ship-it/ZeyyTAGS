@@ -9,6 +9,14 @@ jobs:
         with: {distribution: temurin, java-version: '25'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.2.1'}
-      - run: gradle build --no-daemon
+      - name: Build
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts)" ]; then
+            for z in *.zip; do unzip -oq "$z"; done
+          fi
+          f=$(find . -name settings.gradle.kts | head -n1)
+          if [ -z "$f" ]; then echo "settings.gradle.kts tidak ditemukan"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
-        with: {name: ZeyyTags, path: build/libs/*.jar}
+        with: {name: ZeyyTags, path: '**/build/libs/*.jar'}
